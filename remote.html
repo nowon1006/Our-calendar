@@ -181,8 +181,10 @@ function req(uri,payload){
 
 let scheme='wss';
 function connect(){
-  const ip=$('ip').value.trim();
-  if(!ip){toast('TV IP를 입력하세요');return}
+  let ip=$('ip').value.trim().replace(/[,\s。]/g,'.').replace(/\.+/g,'.').replace(/^\.|\.$/g,'');
+  $('ip').value=ip;
+  if(!/^\d{1,3}(\.\d{1,3}){3}$/.test(ip)){toast('IP 형식이 틀렸어요. 예: 192.168.2.5');return}
+  if(!/^(192\.168|10\.|172\.)/.test(ip))log('주의: 집 공유기 IP는 보통 192.168. 로 시작해요 (지금: '+ip+')');
   store.set('lgip',ip);
   tryConnect(ip,['wss://'+ip+':3001','ws://'+ip+':3000'],[]);
 }
