@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>LG OLED65CX 리모컨</title>
+<style>
+:root{--bg:#0e0f12;--panel:#17191e;--btn:#23262d;--btn2:#2c3038;--txt:#e9ebef;--sub:#8b919c;--acc:#c8102e;--ok:#2f7cf6;--good:#2fbf71}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:-apple-system,"Pretendard","Apple SD Gothic Neo","Noto Sans KR",sans-serif;display:flex;justify-content:center}
+.wrap{width:100%;max-width:420px;padding:14px 14px 40px}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.brand{font-weight:700;letter-spacing:.5px}.brand small{display:block;font-weight:400;color:var(--sub);font-size:12px}
+.dot{width:10px;height:10px;border-radius:50%;background:#555;display:inline-block;margin-right:6px}
+.dot.on{background:var(--good)}.dot.wait{background:#e0a400}
+.status{font-size:12px;color:var(--sub);display:flex;align-items:center}
+.card{background:var(--panel);border-radius:18px;padding:14px;margin-bottom:12px}
+.row{display:flex;gap:8px;align-items:center}
+input[type=text]{flex:1;background:var(--btn);border:1px solid #333;color:var(--txt);border-radius:12px;padding:12px;font-size:16px;min-width:0}
+button{background:var(--btn);color:var(--txt);border:0;border-radius:14px;font-size:15px;padding:12px;cursor:pointer;user-select:none;font-family:inherit}
+button:active{background:var(--btn2);transform:scale(.96)}
+button:disabled{opacity:.4}
+.primary{background:var(--ok)}.danger{background:var(--acc)}
+.top{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.dpad{position:relative;width:250px;height:250px;margin:6px auto 10px;border-radius:50%;background:var(--btn)}
+.dpad button{position:absolute;background:transparent;font-size:24px;width:80px;height:80px;border-radius:50%}
+.dpad .u{top:0;left:85px}.dpad .d{bottom:0;left:85px}.dpad .l{left:0;top:85px}.dpad .r{right:0;top:85px}
+.dpad .ok{top:70px;left:70px;width:110px;height:110px;background:var(--btn2);font-size:17px;font-weight:700}
+.nav3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.rocker{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.rk{display:flex;flex-direction:column;background:var(--btn);border-radius:20px;overflow:hidden;align-items:stretch}
+.rk button{background:transparent;font-size:24px;padding:14px 0;border-radius:0}
+.rk span{text-align:center;font-size:12px;color:var(--sub);padding:2px 0}
+.num{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.num button{font-size:20px;padding:14px 0}
+input[type=range]{width:100%;accent-color:var(--ok)}
+.lbl{font-size:13px;color:var(--sub);margin:0 0 8px}
+.media{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.help{font-size:13px;color:var(--sub);line-height:1.6}
+.help b{color:var(--txt)}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#000c;padding:10px 16px;border-radius:12px;font-size:13px;opacity:0;transition:.25s;pointer-events:none;max-width:90%}
+.toast.show{opacity:1}
+a{color:#7fb0ff}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand">LG OLED65CX <small>webOS 리모컨</small></div>
+  <div class="status"><span id="dot" class="dot"></span><span id="st">연결 안 됨</span></div>
+</header>
+
+<div class="card" id="connCard">
+  <p class="lbl">TV IP 주소 (TV 설정 → 일반 → 네트워크에서 확인)</p>
+  <div class="row">
+    <input id="ip" type="text" inputmode="decimal" placeholder="예: 192.168.0.23">
+    <button class="primary" id="connBtn">연결</button>
+  </div>
+  <div class="help" id="certHelp" style="margin-top:10px;display:none"></div>
+  <div id="log" style="margin-top:10px;background:#000;border-radius:10px;padding:10px;font-size:12px;line-height:1.5;color:#9fe3b0;font-family:monospace;white-space:pre-wrap;word-break:break-all">[상태 기록] 스크립트가 실행되지 않음 — 이 문구가 바뀌지 않으면 크롬이 아닌 미리보기 화면에서 연 것입니다.</div>
+</div>
+
+<div class="card">
+  <div class="top">
+    <button class="danger" data-ssap="ssap://system/turnOff">⏻ 끄기</button>
+    <button data-btn="HOME">⌂ 홈</button>
+    <button data-btn="MENU">⚙ 설정</button>
+  </div>
+</div>
+
+<div class="card">
+  <div class="dpad">
+    <button class="u" data-btn="UP">▲</button>
+    <button class="l" data-btn="LEFT">◀</button>
+    <button class="ok" data-btn="ENTER">확인</button>
+    <button class="r" data-btn="RIGHT">▶</button>
+    <button class="d" data-btn="DOWN">▼</button>
+  </div>
+  <div class="nav3">
+    <button data-btn="BACK">↩ 뒤로</button>
+    <button data-btn="INFO">ⓘ 정보</button>
+    <button data-btn="EXIT">✕ 나가기</button>
+  </div>
+</div>
+
+<div class="card">
+  <div class="rocker">
+    <div class="rk">
+      <button data-ssap="ssap://audio/volumeUp" data-repeat>＋</button>
+      <span>볼륨 <b id="volv">–</b></span>
+      <button data-ssap="ssap://audio/volumeDown" data-repeat>－</button>
+    </div>
+    <div class="rk">
+      <button data-ssap="ssap://tv/channelUp">▲</button>
+      <span>채널 <b id="chv">–</b></span>
+      <button data-ssap="ssap://tv/channelDown">▼</button>
+    </div>
+  </div>
+  <div style="margin-top:14px">
+    <p class="lbl">볼륨 설정</p>
+    <div class="row">
+      <input id="vol" type="range" min="0" max="100" value="10">
+      <button id="muteBtn" style="min-width:76px">🔇 음소거</button>
+    </div>
+  </div>
+  <div class="num">
+    <button data-btn="1">1</button><button data-btn="2">2</button><button data-btn="3">3</button>
+    <button data-btn="4">4</button><button data-btn="5">5</button><button data-btn="6">6</button>
+    <button data-btn="7">7</button><button data-btn="8">8</button><button data-btn="9">9</button>
+    <button data-btn="DASH">-</button><button data-btn="0">0</button><button data-btn="ENTER">확인</button>
+  </div>
+</div>
+
+<div class="card">
+  <p class="lbl">글자 입력 (TV에서 검색창 등 입력칸을 먼저 선택하세요)</p>
+  <div class="row">
+    <input id="txt" type="text" placeholder="보낼 글자" enterkeyhint="send">
+    <button class="primary" id="sendTxt">보내기</button>
+  </div>
+  <div class="nav3" style="margin-top:8px">
+    <button id="delTxt">⌫ 지우기</button>
+    <button id="clrTxt">전체 지우기</button>
+    <button id="entTxt">↵ 엔터</button>
+  </div>
+</div>
+
+<div class="card">
+  <div class="media">
+    <button data-ssap="ssap://media.controls/rewind">⏪</button>
+    <button data-ssap="ssap://media.controls/play">▶</button>
+    <button data-ssap="ssap://media.controls/pause">⏸</button>
+    <button data-ssap="ssap://media.controls/fastForward">⏩</button>
+  </div>
+</div>
+
+<div class="card help">
+  <b>처음 한 번만</b><br>
+  1) 폰과 TV가 같은 와이파이에 있어야 합니다.<br>
+  2) TV 설정 → 일반(또는 연결) → <b>모바일 TV 켜기 / LG Connect Apps</b>를 켜 주세요.<br>
+  3) 아래 '인증서 허용' 링크를 열어 경고 화면에서 <b>고급 → 계속(안전하지 않음)</b>을 누른 뒤 이 화면으로 돌아오세요. (TV가 LG 자체 인증서를 쓰기 때문에 필요)<br>
+  4) '연결'을 누르면 TV 화면에 연결 허용 창이 뜹니다 → TV 리모컨으로 <b>허용</b>. 이후엔 자동 연결됩니다.
+</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const PAIRING = {"forcePairing":false,"pairingType":"PROMPT","manifest":{"manifestVersion":1,"appVersion":"1.1","signed":{"created":"20140509","appId":"com.lge.test","vendorId":"com.lge","localizedAppNames":{"":"LG Remote App","ko-KR":"리모컨 앱","zxx-XX":"ЛГ Rэмotэ AПП"},"localizedVendorNames":{"":"LG Electronics"},"permissions":["TEST_SECURE","CONTROL_INPUT_TEXT","CONTROL_MOUSE_AND_KEYBOARD","READ_INSTALLED_APPS","READ_LGE_SDX","READ_NOTIFICATIONS","SEARCH","WRITE_SETTINGS","WRITE_NOTIFICATION_ALERT","CONTROL_POWER","READ_CURRENT_CHANNEL","READ_RUNNING_APPS","READ_UPDATE_INFO","UPDATE_FROM_REMOTE_APP","READ_LGE_TV_INPUT_EVENTS","READ_TV_CURRENT_TIME"],"serial":"2f930e2d2cfe083771f68e4fe7bb07"},"permissions":["LAUNCH","LAUNCH_WEBAPP","APP_TO_APP","CLOSE","TEST_OPEN","TEST_PROTECTED","CONTROL_AUDIO","CONTROL_DISPLAY","CONTROL_INPUT_JOYSTICK","CONTROL_INPUT_MEDIA_RECORDING","CONTROL_INPUT_MEDIA_PLAYBACK","CONTROL_INPUT_TV","CONTROL_POWER","READ_APP_STATUS","READ_CURRENT_CHANNEL","READ_INPUT_DEVICE_LIST","READ_NETWORK_STATE","READ_RUNNING_APPS","READ_TV_CHANNEL_LIST","WRITE_NOTIFICATION_TOAST","READ_POWER_STATE","READ_COUNTRY_INFO","READ_SETTINGS","CONTROL_TV_SCREEN","CONTROL_TV_STANBY","CONTROL_FAVORITE_GROUP","CONTROL_USER_INFO","CHECK_BLUETOOTH_DEVICE","CONTROL_BLUETOOTH","CONTROL_TIMER_INFO","STB_INTERNAL_CONNECTION","CONTROL_RECORDING","READ_RECORDING_STATE","WRITE_RECORDING_LIST","READ_RECORDING_LIST","READ_RECORDING_SCHEDULE","WRITE_RECORDING_SCHEDULE","READ_STORAGE_DEVICE_LIST","READ_TV_PROGRAM_INFO","CONTROL_BOX_CHANNEL","READ_TV_ACR_AUTH_TOKEN","READ_TV_CONTENT_STATE","READ_TV_CURRENT_TIME","ADD_LAUNCHER_CHANNEL","SET_CHANNEL_SKIP","RELEASE_CHANNEL_SKIP","CONTROL_CHANNEL_BLOCK","DELETE_SELECT_CHANNEL","CONTROL_CHANNEL_GROUP","SCAN_TV_CHANNELS","CONTROL_TV_POWER","CONTROL_WOL"],"signatures":[{"signatureVersion":1,"signature":"eyJhbGdvcml0aG0iOiJSU0EtU0hBMjU2Iiwia2V5SWQiOiJ0ZXN0LXNpZ25pbmctY2VydCIsInNpZ25hdHVyZVZlcnNpb24iOjF9.hrVRgjCwXVvE2OOSpDZ58hR+59aFNwYDyjQgKk3auukd7pcegmE2CzPCa0bJ0ZsRAcKkCTJrWo5iDzNhMBWRyaMOv5zWSrthlf7G128qvIlpMT0YNY+n/FaOHE73uLrS/g7swl3/qH/BGFG2Hu4RlL48eb3lLKqTt2xKHdCs6Cd4RMfJPYnzgvI4BNrFUKsjkcu+WD4OO2A27Pq1n50cMchmcaXadJhGrOqH5YmHdOCj5NSHzJYrsW0HPlpuAx/ECMeIZYDh6RMqaFM2DXzdKX9NmmyqzJ3o/0lkk/N97gfVRLW5hA29yeAwaCViZNCP8iC9aO0q9fQojoa7NQnAtw=="}]}};
+const $ = id => document.getElementById(id);
+const store = {
+  get(k){try{return localStorage.getItem(k)}catch(e){return null}},
+  set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+};
+let ws=null, btnSock=null, btnSockPending=null, cid=0, cbs={}, paired=false;
+
+function log(m){const l=$('log');const t=new Date().toTimeString().slice(0,8);l.textContent+='\n'+t+' '+m;}
+function toast(m){log(m);const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2200)}
+function setStatus(txt,cls){log('상태: '+txt);$('st').textContent=txt;$('dot').className='dot '+(cls||'')}
+function showCertHelp(ip){
+  const h=$('certHelp');h.style.display='block';
+  h.innerHTML='연결이 안 되면 먼저 <a href="https://'+ip+':3001" target="_blank" rel="noopener">인증서 허용 (https://'+ip+':3001)</a> 을 열어 \'계속\'을 누른 뒤 다시 연결하세요.';
+}
+
+function send(type,uri,payload){
+  return new Promise((res,rej)=>{
+    if(!ws||ws.readyState!==1){rej(new Error('연결 안 됨'));return}
+    const id=(type==='register'?'reg_':'r_')+(++cid);
+    cbs[id]={res,rej,type};
+    const msg={id,type};if(uri)msg.uri=uri;msg.payload=payload||{};
+    ws.send(JSON.stringify(msg));
+    if(type==='request')setTimeout(()=>{if(cbs[id]){delete cbs[id];rej(new Error('응답 없음'))}},6000);
+  });
+}
+function subscribe(uri,fn){
+  if(!ws||ws.readyState!==1)return;
+  const id='s_'+(++cid);cbs[id]={sub:fn};
+  ws.send(JSON.stringify({id,type:'subscribe',uri,payload:{}}));
+}
+function req(uri,payload){
+  return send('request',uri,payload).catch(e=>{toast('실패: '+e.message);throw e});
+}
+
+let scheme='wss';
+function connect(){
+  const ip=$('ip').value.trim();
+  if(!ip){toast('TV IP를 입력하세요');return}
+  store.set('lgip',ip);
+  tryConnect(ip,['wss://'+ip+':3001','ws://'+ip+':3000'],[]);
+}
+function tryConnect(ip,urls,errs){
+  if(ws){try{ws.onclose=null;ws.close()}catch(e){}}
+  btnSock=null;paired=false;
+  if(!urls.length){
+    setStatus('연결 실패');showCertHelp(ip);
+    $('certHelp').innerHTML+='<br><br><b>진단:</b> '+errs.join(' / ');
+    return;
+  }
+  const url=urls[0];
+  setStatus(url+' 시도 중…','wait');
+  let opened=false,done=false;
+  const fail=(why)=>{if(done)return;done=true;log('실패: '+url+' → '+why);tryConnect(ip,urls.slice(1),errs.concat(url+' → '+why))};
+  try{ws=new WebSocket(url)}catch(e){fail('브라우저가 차단('+e.name+')');return}
+  const timer=setTimeout(()=>{if(!opened){try{ws.close()}catch(e){}fail('응답 없음(시간 초과)')}},5000);
+  scheme=url.startsWith('wss')?'wss':'ws';
+  ws.onopen=()=>{opened=true;done=true;clearTimeout(timer);register()};
+  ws.onerror=()=>{if(!opened){clearTimeout(timer);fail('연결 거부/인증서 미허용')}};
+  ws.onclose=()=>{if(opened){paired=false;btnSock=null;setStatus('연결 끊김')}};
+  ws.onmessage=ev=>{
+    let m;try{m=JSON.parse(ev.data)}catch(e){return}
+    const c=cbs[m.id];if(!c)return;
+    if(c.sub){c.sub(m.payload||{});return}
+    if(m.type==='error'){delete cbs[m.id];c.rej(new Error(m.error||'오류'));return}
+    if(c.type==='register'){
+      if(m.payload&&m.payload['client-key']){delete cbs[m.id];c.res(m.payload)}
+      else if(m.payload&&m.payload.pairingType==='PROMPT'){setStatus('TV 화면에서 허용을 눌러주세요','wait')}
+      return;
+    }
+    delete cbs[m.id];c.res(m.payload||{});
+  };
+}
+
+async function register(){
+  const ip=$('ip').value.trim();
+  const keyName='lgkey_'+ip;
+  const mk=(signed)=>{
+    const p=JSON.parse(JSON.stringify(PAIRING));
+    if(!signed){delete p.manifest.signed;p.manifest.appVersion='1.0';p.manifest.permissions.push('CONTROL_INPUT_TEXT','CONTROL_MOUSE_AND_KEYBOARD')}
+    const k=store.get(keyName);if(k)p['client-key']=k;
+    return p;
+  };
+  try{
+    let r;
+    try{r=await send('register',null,mk(true))}
+    catch(e){if(/blacklisted/i.test(e.message))r=await send('register',null,mk(false));else throw e}
+    store.set(keyName,r['client-key']);
+    paired=true;setStatus('연결됨','on');$('certHelp').style.display='none';
+    toast('TV와 연결되었습니다');
+    subscribe('ssap://audio/getVolume',p=>{
+      const v=p.volume!==undefined?p.volume:(p.volumeStatus&&p.volumeStatus.volume);
+      const mu=p.muted!==undefined?p.muted:(p.mute!==undefined?p.mute:(p.volumeStatus&&p.volumeStatus.muteStatus));
+      if(typeof v==='number'&&v>=0){$('volv').textContent=v;$('vol').value=v}
+      if(typeof mu==='boolean'){window._muted=mu;$('muteBtn').textContent=mu?'🔊 해제':'🔇 음소거'}
+    });
+    subscribe('ssap://tv/getCurrentChannel',p=>{if(p.channelNumber)$('chv').textContent=p.channelNumber});
+  }catch(e){setStatus('페어링 실패');toast('페어링 실패: '+e.message)}
+}
+
+function getBtnSock(){
+  if(btnSock&&btnSock.readyState===1)return Promise.resolve(btnSock);
+  if(btnSockPending)return btnSockPending;
+  btnSockPending=req('ssap://com.webos.service.networkinput/getPointerInputSocket').then(p=>new Promise((res,rej)=>{
+    let path=p.socketPath;
+    if(!path){rej(new Error('입력 소켓 없음'));return}
+    if(scheme==='wss'&&path.startsWith('ws://')){path='wss://'+path.slice(5).replace(':3000/',':3001/')}
+    const s=new WebSocket(path);
+    s.onopen=()=>{btnSock=s;res(s)};
+    s.onerror=()=>rej(new Error('방향키 소켓 연결 실패'));
+    s.onclose=()=>{if(btnSock===s)btnSock=null};
+  })).finally(()=>{btnSockPending=null});
+  return btnSockPending;
+}
+async function pressBtn(name){
+  if(!paired){toast('먼저 TV에 연결하세요');return}
+  try{const s=await getBtnSock();s.send('type:button\nname:'+name+'\n\n')}
+  catch(e){toast(e.message)}
+}
+
+// 버튼 바인딩
+document.querySelectorAll('[data-btn]').forEach(b=>b.addEventListener('click',()=>{navigator.vibrate&&navigator.vibrate(15);pressBtn(b.dataset.btn)}));
+document.querySelectorAll('[data-ssap]').forEach(b=>{
+  const fire=()=>{if(!paired){toast('먼저 TV에 연결하세요');return}navigator.vibrate&&navigator.vibrate(15);req(b.dataset.ssap).catch(()=>{})};
+  if(b.hasAttribute('data-repeat')){
+    let t1,t2;
+    const stop=()=>{clearTimeout(t1);clearInterval(t2)};
+    b.addEventListener('pointerdown',e=>{e.preventDefault();fire();t1=setTimeout(()=>{t2=setInterval(fire,180)},450)});
+    ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,stop));
+  }else b.addEventListener('click',fire);
+});
+$('vol').addEventListener('input',e=>{$('volv').textContent=e.target.value});
+$('vol').addEventListener('change',e=>{if(paired)req('ssap://audio/setVolume',{volume:parseInt(e.target.value,10)}).catch(()=>{})});
+$('muteBtn').addEventListener('click',()=>{if(paired)req('ssap://audio/setMute',{mute:!window._muted}).catch(()=>{})});
+$('connBtn').addEventListener('click',connect);
+const sendText=()=>{const v=$('txt').value;if(!v||!paired)return;req('ssap://com.webos.service.ime/insertText',{text:v,replace:0}).then(()=>{$('txt').value='';toast('전송됨')}).catch(()=>{})};
+$('sendTxt').addEventListener('click',sendText);
+$('txt').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();sendText()}});
+$('delTxt').addEventListener('click',()=>paired&&req('ssap://com.webos.service.ime/deleteCharacters',{count:1}).catch(()=>{}));
+$('clrTxt').addEventListener('click',()=>paired&&req('ssap://com.webos.service.ime/deleteCharacters',{count:200}).catch(()=>{}));
+$('entTxt').addEventListener('click',()=>paired&&req('ssap://com.webos.service.ime/sendEnterKey').catch(()=>{}));
+
+$('log').textContent='[상태 기록] 스크립트 실행 OK ('+location.protocol+')';
+const saved=store.get('lgip');
+if(saved){$('ip').value=saved;connect()}
+</script>
+</body>
+</html>
